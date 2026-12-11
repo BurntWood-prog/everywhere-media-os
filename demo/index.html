@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everywhere Media — How We Work (Guided Demo)</title>
+<meta name="description" content="A guided walkthrough of how Everywhere Media runs a paid advertising campaign, from brief to weekly report.">
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --panel2:#1c222c; --line:#252d39;
+    --text:#e6ebf2; --muted:#8b97a8; --accent:#4c8dff; --good:#2fbf7f;
+    --warn:#e0a63a; --bad:#e05a5a; --ember:#e8590c; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  h1,h2,h3{margin:0 0 .5rem; line-height:1.25; letter-spacing:-.015em}
+  h1{font-size:clamp(1.4rem,3.4vw,2rem); font-weight:700}
+  h2{font-size:1.05rem}
+  h3{font-size:.76rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:.4rem}
+  a{color:var(--accent)}
+  .muted{color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em}
+
+  header.top{
+    display:flex; align-items:center; gap:1rem; flex-wrap:wrap;
+    padding:.8rem 1.25rem; border-bottom:1px solid var(--line);
+    background:var(--panel); position:sticky; top:0; z-index:30;
+  }
+  .brand{display:flex; align-items:center; gap:.6rem; font-weight:700}
+  .brand .mark{
+    width:30px; height:30px; border-radius:8px; flex:0 0 30px;
+    background:linear-gradient(135deg,var(--accent),var(--ember));
+    display:grid; place-items:center; color:#fff; font-weight:800; font-size:.85rem;
+  }
+  .brand small{display:block; font-weight:400; color:var(--muted); font-size:.72rem}
+  .demo-flag{
+    margin-left:auto; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--warn); border:1px solid #4a3c1f; background:#2a2313;
+    padding:.25rem .6rem; border-radius:99px; font-weight:650;
+  }
+
+  main{padding:1.25rem; max-width:1180px; margin:0 auto}
+
+  /* ---------- banner ---------- */
+  .banner{
+    background:linear-gradient(180deg,var(--panel),#12171e);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:1.4rem 1.5rem; margin-bottom:1.25rem;
+  }
+  .banner p{margin:0 0 .6rem; color:#cdd6e2; max-width:78ch}
+  .banner p:last-child{margin-bottom:0}
+  .banner strong{color:var(--text)}
+  .banner .fictional{
+    display:inline-block; margin-top:.4rem; font-size:.8rem;
+    color:var(--muted); border-left:3px solid var(--line); padding-left:.8rem;
+  }
+
+  /* ---------- step rail ---------- */
+  .demo{display:grid; grid-template-columns:290px 1fr; gap:1.25rem; align-items:start}
+  @media(max-width:960px){.demo{grid-template-columns:1fr}}
+  .rail{position:sticky; top:76px}
+  @media(max-width:960px){.rail{position:static}}
+  .step-btn{
+    display:flex; gap:.7rem; align-items:center; width:100%; text-align:left;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:.6rem .75rem; margin-bottom:.4rem; cursor:pointer; color:var(--text); font:inherit;
+  }
+  .step-btn:hover{border-color:#33405a}
+  .step-btn.active{border-color:var(--accent); background:var(--panel2)}
+  .step-btn.done{border-color:#1f4a37}
+  .step-ico{font-size:1.05rem; width:1.35rem; text-align:center}
+  .step-txt{flex:1; min-width:0}
+  .step-n{display:block; font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+  .step-t{display:block; font-size:.87rem; font-weight:550}
+  .step-tick{color:var(--good); font-size:.9rem}
+
+  .stage-chip{
+    display:block; width:100%; text-align:left; cursor:pointer; font:inherit;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:.4rem .6rem; margin-bottom:.3rem; color:var(--text); font-size:.8rem;
+  }
+  .stage-chip:hover{border-color:#33405a}
+  .stage-chip.active{border-color:var(--accent); background:var(--panel2)}
+  .stage-chip .si{margin-right:.4rem}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:1.15rem 1.25rem}
+  .step-head{display:flex; align-items:center; gap:.7rem; margin-bottom:.3rem}
+  .step-head .ico{font-size:1.4rem}
+  .step-blurb{color:var(--muted); margin:0 0 1.1rem}
+
+  .row{border-top:1px solid var(--line); padding:.75rem 0}
+  .row:first-of-type{border-top:0; padding-top:0}
+  .row .k{
+    font-size:.72rem; text-transform:uppercase; letter-spacing:.07em;
+    color:var(--muted); font-weight:650; margin-bottom:.2rem;
+  }
+  .row .v{color:#d7dee7}
+
+  .note{
+    background:#fff8ed; border:1px solid #f2d9b3; border-left:4px solid var(--ember);
+    border-radius:8px; padding:.8rem 1rem; margin:1rem 0 0; font-size:.9rem; color:#f0d9a8;
+  }
+
+  .ctrls{display:flex; gap:.5rem; align-items:center; margin-top:1.15rem; flex-wrap:wrap}
+  button.btn{
+    background:var(--accent); color:#fff; border:0; border-radius:9px;
+    padding:.5rem .95rem; font:inherit; font-weight:550; cursor:pointer;
+  }
+  button.btn:hover{filter:brightness(1.08)}
+  button.btn.ghost{background:transparent; border:1px solid var(--line); color:var(--text)}
+  button.btn.ghost:hover{border-color:#4a5668}
+  .ctrls .spacer{flex:1}
+  .progress{font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums}
+
+  /* ---------- weekly report mock ---------- */
+  .rep{background:#fff; color:#12161c; border-radius:var(--radius); padding:1.4rem 1.5rem; margin-top:1rem}
+  .rep h2{color:#12161c; font-size:1.15rem; border-bottom:2px solid #12161c; padding-bottom:.5rem; letter-spacing:-.01em}
+  .rep .wk{font-size:.82rem; color:#646f7e; margin-bottom:1rem}
+  .rep .head{font-size:1rem; font-weight:550; margin:0 0 1rem; line-height:1.5}
+  .flows{display:flex; gap:.7rem; flex-wrap:wrap; margin-bottom:1.1rem}
+  .flow{flex:1; min-width:150px; border:1px solid #e2e6ec; border-radius:8px; padding:.7rem .8rem}
+  .flow .fl{font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:#646f7e}
+  .flow .fv{font-size:1.15rem; font-weight:650; margin:.15rem 0; letter-spacing:-.02em}
+  .flow .fs{font-size:.76rem; color:#646f7e; line-height:1.4}
+  .flow.good{border-color:#bfe0cd; background:#f3faf6}
+  .flow.good .fv{color:#1f7a4d}
+  .rep table{width:100%; border-collapse:collapse; font-size:.83rem; margin:.3rem 0 1rem}
+  .rep th{text-align:left; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:#646f7e; border-bottom:1px solid #e2e6ec; padding:.35rem .4rem}
+  .rep td{border-bottom:1px solid #e2e6ec; padding:.45rem .4rem}
+  .rep td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .act{border-left:3px solid #e2e6ec; padding:.15rem 0 .15rem .8rem; margin:.7rem 0}
+  .act.scaled{border-color:#1f7a4d}
+  .act.paused{border-color:#8a6412}
+  .act-title{font-weight:650; font-size:.88rem}
+  .act-body{font-size:.83rem; color:#39424f}
+  .rep .caveat{background:#f7f8fa; border:1px solid #e2e6ec; border-radius:8px; padding:.8rem 1rem; margin-top:1.1rem; font-size:.78rem; color:#4a5462}
+  .rep .caveat b{display:block; margin-bottom:.3rem; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:#646f7e}
+  .rep ul{margin:.3rem 0 0; padding-left:1.1rem}
+
+  footer.site{
+    max-width:1180px; margin:2rem auto 0; padding:1.2rem 1.25rem 2.5rem;
+    border-top:1px solid var(--line); color:var(--muted); font-size:.8rem;
+    display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+  }
+  .skip{position:absolute; left:-9999px; top:0; background:var(--text); color:var(--bg); padding:.6rem .9rem; z-index:100}
+  .skip:focus{left:0}
+  @media print{
+    body{background:#fff; color:#12161c}
+    header.top, .rail, .ctrls, footer.site{display:none}
+    .demo{grid-template-columns:1fr}
+    .panel,.banner{border-color:#d8dee7; background:#fff; color:#12161c}
+    .banner p,.row .v{color:#39424f}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">EM</span>
+    <span>Everywhere Media<small>How we work — guided walkthrough</small></span>
+  </div>
+  <span class="demo-flag">Demonstration</span>
+</header>
+
+<main id="main">
+
+  <div class="banner">
+    <p><strong>This is a walkthrough of how a campaign actually runs, end to end.</strong>
+    It follows one example client from a messy brief through to the weekly report they receive —
+    through the workflow, the campaign recommendation, the prepaid wallet and the week-by-week decisions.</p>
+    <p class="fictional">
+      The client used throughout is fictional: Harbourline Coffee Roasters, a specialty roaster in Portland.
+      Every figure, result and outcome shown is illustrative. No real client data, no live advertising account
+      and no actual money is involved anywhere in this demonstration.
+    </p>
+  </div>
+
+  <div class="demo">
+
+    <div class="rail">
+      <h3 style="padding-left:.15rem">The walkthrough</h3>
+      <div id="step-list"></div>
+      <h3 style="padding-left:.15rem; margin-top:1rem">The ten stages</h3>
+      <div id="stage-list"></div>
+    </div>
+
+    <div>
+      <div class="panel" id="step-panel"></div>
+      <div class="ctrls">
+        <button class="btn ghost" id="prev-btn">← Back</button>
+        <button class="btn" id="next-btn">Next →</button>
+        <div class="spacer"></div>
+        <span class="progress" id="progress"></span>
+        <button class="btn ghost" id="reset-btn">Start over</button>
+      </div>
+      <div id="stage-detail"></div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="site">
+  <span>Everywhere Media — demonstration build. Fictional client, illustrative figures.</span>
+  <span>A trading name of KYM LLC, Oregon.</span>
+</footer>
+
+<script>
+/* ============================================================
+   Self-contained: data and rendering live in this file so the
+   demo runs from a single page, offline, with no dependencies.
+   ============================================================ */
+
+const DEMO_CLIENT = {
+  name: 'Harbourline Coffee Roasters',
+  brief: [
+    'Specialty coffee roaster, Portland metro, wholesale to cafes and direct to consumers online.',
+    'Wants leads from independent cafes and restaurants it could supply beans to.',
+    'Budget 4,500 a month USD to start.',
+    'Has a logo, good product photography, a Shopify store and a Meta pixel. No Google Ads account.',
+    'Brand rule: no discount-led messaging — sells on quality and traceability.'
+  ]
+};
+
+const DEMO_STAGES = [
+  { id:1, name:'Client Brief Intake', role:'Intake', icon:'📋',
+    blurb:'Turns a messy brief into a structured client profile.',
+    consumes:'Raw notes, a call transcript, a website dump',
+    produces:'Client profile with goals, budget, assets and gaps',
+    headline:'The brief becomes something the whole workflow can reason about.',
+    facts:[
+      ['Client','Harbourline Coffee Roasters'],
+      ['Goal','Wholesale leads — independent cafes and restaurants'],
+      ['Budget','$4,500 / month, USD'],
+      ['Region','Portland metro, 50 mile radius'],
+      ['Has already','Logo, product photography, Shopify store, Meta pixel'],
+      ['Missing','No Google Ads account, no historical cost per lead, no video assets']
+    ],
+    note:'The three gaps matter. They are carried through to the client package at the end rather than quietly dropped.' },
+
+  { id:2, name:'Market Research', role:'Research', icon:'🔍',
+    blurb:'Audience, competitors and where the openings are.',
+    consumes:'Stage 1 profile',
+    produces:'Segments, competitor positioning, market gaps',
+    headline:'Three buying audiences, and one opening the competition is ignoring.',
+    facts:[
+      ['Cafe owners and operators','Buy on consistency and reliability, not price. Sceptical of new suppliers mid-season.'],
+      ['Restaurant buyers','Buy on margin and case price, will trial if the terms are simple.'],
+      ['Home subscribers','Buy on story and traceability. Higher churn, lower value per head.'],
+      ['Competitor pattern','Regional roasters compete on price and "fresh" claims. Almost nobody sells supply reliability.'],
+      ['The opening','Position as the supplier that does not let you run out. Reliability as the product.']
+    ],
+    note:'Confidence: medium. Nothing here is invented data — it is reasoning from the brief, and the stage says so.' },
+
+  { id:3, name:'Offer & Angle', role:'Strategy', icon:'🎯',
+    blurb:'Picks the promise and the hooks worth testing.',
+    consumes:'Stage 2 research',
+    produces:'Core offer, four angles, test priority',
+    headline:'Four hypotheses, ordered by what we learn soonest and cheapest.',
+    facts:[
+      ['Core offer','A standing weekly supply agreement with a trial first case — no commitment until they reorder'],
+      ['Angle A — Never run out','Reliability as the promise. "The supplier who does not leave you short on a Friday."'],
+      ['Angle B — Trial case','Remove the risk. "First case on trade terms. No contract, no minimum beyond the case."'],
+      ['Angle C — Traceability','Quality story for the consumer side. "Farm, lot and roast date on every bag."'],
+      ['Angle D — Margin','Blunt commercial case. "Better margin per cup than your current roaster."'],
+      ['Test first','Angle B, then A, then C, then D']
+    ],
+    note:'Angle B goes first because downside risk is what stops a cafe trying a new supplier. Cheapest hypothesis to disprove.' },
+
+  { id:4, name:'Copywriting', role:'Copy', icon:'✍️',
+    blurb:'Headlines, body copy and calls to action.',
+    consumes:'Stage 3 angles',
+    produces:'Two variants per angle, plus compliance flags',
+    headline:'Ads written for each angle, with claims checked as they are written.',
+    facts:[
+      ['A / headline','"Your roaster can’t be the reason you 86 the espresso."'],
+      ['A / body','Fridays are when supply problems show up. A standing order means the beans arrive before the problem does.'],
+      ['B / headline','"First case on trade terms. No contract."'],
+      ['B / body','Try one case at wholesale. If the coffee sells, reorder. No minimum, no lock-in, no risk beyond the case.'],
+      ['D / headline','"Better margin per cup than you are getting now."'],
+      ['Flagged','"Better margin" must be substantiated before it runs — held for review, not run as written.'],
+      ['Flagged','The trial-case offer needs its terms stated on the landing page before any network approves the ads.']
+    ],
+    note:'The stage flags its own claims. That self-check is built in rather than added on — and both flags reach the client package at the end.' },
+
+  { id:5, name:'Creative Direction', role:'Creative', icon:'🎨',
+    blurb:'Concepts and production-ready image specifications.',
+    consumes:'Stage 4 copy',
+    produces:'Concepts, image specifications, asset list',
+    headline:'Three concepts, each specific enough to hand to a photographer or an image tool.',
+    facts:[
+      ['Concept 1 — The delivery','Roasted bags on a cafe counter at opening time, natural light, staff hands in frame. Specifies subject, framing, lighting and the only text that appears in the image.'],
+      ['Concept 2 — The cup count','A whiteboard behind a bar tracking cases delivered, shots pulled and stock remaining. Concrete and unglamorous on purpose.'],
+      ['Concept 3 — The lot card','A close-up of a roast lot card beside a bag in morning light. Carries the traceability angle visually.'],
+      ['Assets','9 static stills across three placements, 1 carousel'],
+      ['Not produced here','Vertical video — this workflow cannot make motion, so it is listed as manual rather than silently dropped.']
+    ],
+    note:'Every image specification states whether text appears in the image and what it says, so the picture is never rendered with invented lettering.' },
+
+  { id:6, name:'Asset Production', role:'Production', icon:'🖼️',
+    blurb:'Turns concepts into jobs and states what needs a human.',
+    consumes:'Stage 5 concepts',
+    produces:'Job list with status, plus a manual-work list',
+    headline:'Nine stills queued, and an honest list of what this cannot produce.',
+    facts:[
+      ['Queued','9 static jobs, each with a specification and the correct aspect ratio for its placement'],
+      ['Manual','Vertical video for TikTok and Reels — needs a video tool or an editor'],
+      ['Manual','Carousel assembly — the stills exist, the sequence and mobile preview need a designer'],
+      ['Not hidden','Nothing that moves is quietly dropped. It is listed, with what it needs.']
+    ],
+    note:'You see exactly which parts of the campaign the workflow produced and which parts a person still has to do.' },
+
+  { id:7, name:'Landing & Cost Demo', role:'Conversion', icon:'🧩',
+    blurb:'The page and the interactive price calculator.',
+    consumes:'Stages 3 and 6',
+    produces:'Page structure, form fields, cost demo, tracking plan',
+    headline:'A page that lets a cafe price its own supply before it enquires.',
+    facts:[
+      ['Hero','The reliability promise, with the trial-case offer stated plainly'],
+      ['Cost demo','The visitor selects cases per week and roast profile and sees a monthly figure before submitting anything'],
+      ['Form','Four fields, each justified. Every extra field costs conversions.'],
+      ['Example fields','Business name, contact name, email, cases per week'],
+      ['Tracking','Meta Lead event, Google conversion tag, TikTok CompleteRegistration, deduplicated server-side']
+    ],
+    note:'The cost demo is what separates this from a brochure page — it gives the visitor a number before asking for theirs.' },
+
+  { id:8, name:'Media Planning', role:'Media', icon:'📊',
+    blurb:'How the budget splits and how the campaign is built.',
+    consumes:'Stages 7 and 1',
+    produces:'Network split, campaign structure, flighting, caps',
+    headline:'$4,500 a month split across three networks, with the arithmetic checked.',
+    facts:[
+      ['Meta','45% — $2,025 — best fit for the trial-case angle to cafe owners'],
+      ['Google','40% — $1,800 — captures roaster and supplier searches; a new account needs a learning period'],
+      ['TikTok','15% — $675 — cheapest reach, lowest confidence on lead quality'],
+      ['Checked','Shares sum to exactly 100 and budgets sum to exactly the brief’s $4,500'],
+      ['Flighting','Three weeks learning at equal spend, five weeks scaling the winners, four weeks optimising'],
+      ['Caps','Daily caps set per network so a small budget is not burned in the first week']
+    ],
+    note:'The arithmetic is validated, not eyeballed. If the split did not sum to 100 the stage would be sent back and corrected before reaching the next one.' },
+
+  { id:9, name:'Performance Analysis', role:'Analysis', icon:'📈',
+    blurb:'Forecasts, the scorecard and the test plan.',
+    consumes:'Stages 8 and 4',
+    produces:'Forecast ranges, rubric, A/B plan, kill criteria',
+    headline:'Ranges, not promises — plus the rules that decide what gets switched off.',
+    facts:[
+      ['Meta forecast','Cost per lead $28 – $65, stated as a range with its basis rather than a single number'],
+      ['Google forecast','Cost per lead $35 – $85. The widest range of the three, because the account has no history.'],
+      ['Scorecard','Four weighted measures totalling 100: cost per lead, lead quality, engagement, progression to a first order'],
+      ['Test plan','Angle test first, then hook, then destination — one variable at a time, each with a numeric decision rule'],
+      ['Kill rules','Above 1.5x target after 21 days and 30 leads, or worsening 15% week on week']
+    ],
+    note:'Confidence is stated as low, because none of it is observed data. A forecast dressed as a fact is the thing this stage exists to prevent.' },
+
+  { id:10, name:'Account Management', role:'Account', icon:'📦',
+    blurb:'Packages everything for the client.',
+    consumes:'All prior stages',
+    produces:'Executive summary, deliverable index, next steps, approvals, risks',
+    headline:'One package: what we will do, what it costs, what you need to approve.',
+    facts:[
+      ['Read first','The plan in plain language, the money, and what success looks like'],
+      ['Deliverables','Eleven artifacts, each labelled with the stage it came from and its status'],
+      ['Approvals required','All ad copy, the full monthly spend commitment, every flagged claim'],
+      ['Carried forward','The three gaps from stage 1 and the two compliance flags from stage 4 — not lost by the final stage'],
+      ['Next steps','Both sides, with owners and dates']
+    ],
+    note:'The gaps raised in stage 1 and the claims flagged in stage 4 appear again here. Nothing raised early is allowed to disappear by the end.' }
+];
+
+const STEPS = [
+  { key:'brief', title:'The client gets in touch', icon:'📥',
+    blurb:'A messy paragraph is enough to start.',
+    body:[
+      ['Say this','"Send me your brief — a paragraph is fine. It does not need to be tidy."'],
+      ['What happens','The raw notes go in at stage one, and nothing downstream ever sees the mess — only structured records it can work with.'],
+      ['Why it matters','No form to fill in, no discovery questionnaire, no onboarding call before anything happens.']
+    ]},
+  { key:'plan', title:'Ten stages, in order', icon:'⚙️',
+    blurb:'Research, strategy, copy, creative, page, media, analysis, package.',
+    body:[
+      ['Say this','"Each stage hands a structured record to the next, and every record is validated before it is allowed through."'],
+      ['What happens','Ten stages run in sequence. If one produces something malformed it is sent back with the specific defect and retried, rather than poisoning everything after it.'],
+      ['Why it matters','The failure mode of most agency work is an early assumption quietly corrupting everything downstream. This is built to catch that.']
+    ]},
+  { key:'angles', title:'It recommends what to run', icon:'🎯',
+    blurb:'Not a pile of ads — one recommended campaign.',
+    body:[
+      ['Say this','"It does not hand you forty ad variants and wish you luck. It ranks them and tells you which one to lead with."'],
+      ['What happens','Every variant is scored on offer clarity, hook strength, audience fit and platform fit — weighted to the client’s stated goal. The order is computed, not a matter of taste.'],
+      ['Why it matters','You get a decision, with the reasoning visible, rather than a menu you have to work through.']
+    ]},
+  { key:'money', title:'The client funds their own wallet', icon:'💳',
+    blurb:'Their money, held separately, in their own balance.',
+    body:[
+      ['Say this','"Your budget is held in your own wallet. It cannot be spent on anyone else’s campaigns, and we can show you the ledger."'],
+      ['What happens','The client pays the agency. The budget sits in a balance belonging to that client alone. Ad spend draws down from it as the networks bill.'],
+      ['The guarantee','A drawdown that would exceed the client’s balance is refused. Another client’s funds are not reachable, even if they would cover the shortfall.'],
+      ['Why it matters','This is the objection that ends most agency relationships — "where did my money go". Here it is structurally impossible to spend it elsewhere.']
+    ]},
+  { key:'weeks', title:'Then it runs week by week', icon:'📈',
+    blurb:'Every ad gets a verdict: ramp, kill, or leave alone.',
+    body:[
+      ['Say this','"Every week, every ad gets one of three verdicts — ramp it, kill it, or leave it alone because it is working."'],
+      ['What happens','The weekly review reads actual results and applies rules you can see: cost per lead above 1.5x target is killed, a 15% improvement week on week is ramped, anything at target is left untouched.'],
+      ['Why it matters','Most agencies either do nothing or change everything every week. This does neither, and every call comes with the number that triggered it.']
+    ]},
+  { key:'report', title:'And the client gets this every week', icon:'📄',
+    blurb:'One page: money in, money out, what came back.',
+    body:[
+      ['Say this','"Every Monday you get one page. What you spent, where it went, what came back, and what we changed."'],
+      ['What happens','The internal review is rewritten for the client. "Kill" becomes "we paused it and moved that spend". Ad codes become plain descriptions.'],
+      ['What it keeps','The caveats stay in — early weeks move sharply, one week is not a trend. Those protect both sides when a client asks why week four was worse than week three.'],
+      ['Why it matters','This is the document that justifies the retainer. It is why they keep paying.']
+    ]},
+  { key:'close', title:'The ask', icon:'🤝',
+    blurb:'The first session is free and there is no lock-in.',
+    body:[
+      ['Say this','"First session is free. You leave with the strategy either way. If you want to go ahead, we quote the fee and open your budget."'],
+      ['What goes in the proposal','The management fee, quoted per client. Ad spend stays your money, in your own balance.'],
+      ['What you are not promising','A specific number of leads or a specific return. Nobody honestly can. You are promising the process, the measurement and the weekly proof.']
+    ]}
+];
+
+/* ---------- the weekly report mock, as the client would receive it ---------- */
+
+function weeklyReportHtml(){
+  return `
+  <div class="panel" style="margin-top:1.25rem">
+    <h2 style="margin-bottom:.3rem">What the client receives — week three</h2>
+    <p class="muted" style="margin:0 0 .3rem; font-size:.88rem">
+      This is the actual shape of the weekly report, with illustrative figures for the fictional client.
+      On screen it is one page; printed, it is a single sheet you send by email.
+    </p>
+    <div class="rep">
+      <h2>Weekly advertising report — Harbourline Coffee Roasters</h2>
+      <div class="wk">Week 3 — 8 December to 14 December</div>
+
+      <p class="head">You spent $1,180 this week and generated 34 trade enquiries at $34.71 each — down 18% on last week.</p>
+
+      <div class="flows">
+        <div class="flow"><div class="fl">Money in</div><div class="fv">Funded</div><div class="fs">Held in your advertising balance</div></div>
+        <div class="flow"><div class="fl">Money out</div><div class="fv">$1,180</div><div class="fs">Spent on advertising this week</div></div>
+        <div class="flow good"><div class="fl">What came back</div><div class="fv">Improving</div><div class="fs">2 scaled · 1 paused · 3 left running</div></div>
+      </div>
+
+      <h3 style="color:#646f7e">Where your money went</h3>
+      <table>
+        <thead><tr><th>Network</th><th class="num">Spent</th><th class="num">Share</th><th class="num">Enquiries</th><th class="num">Cost each</th></tr></thead>
+        <tbody>
+          <tr><td>Meta (Facebook &amp; Instagram)</td><td class="num">$531</td><td class="num">45%</td><td class="num">17</td><td class="num">$31.24</td></tr>
+          <tr><td>Google</td><td class="num">$472</td><td class="num">40%</td><td class="num">13</td><td class="num">$36.31</td></tr>
+          <tr><td>TikTok</td><td class="num">$177</td><td class="num">15%</td><td class="num">4</td><td class="num">$44.25</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="color:#646f7e">What we did about it</h3>
+      <div class="act scaled">
+        <div class="act-title">Scaled up</div>
+        <div class="act-body">We moved extra budget into the two strongest performers this week. The trade-terms ad now costs $24.10 per enquiry, down from $29.80.</div>
+      </div>
+      <div class="act paused">
+        <div class="act-title">Paused</div>
+        <div class="act-body">One ad was not earning its budget, so we paused it and reallocated that spend to the trial-case angle.</div>
+      </div>
+      <div class="act">
+        <div class="act-title">Left running</div>
+        <div class="act-body">Three ads are performing at or near target and were left running unchanged. Changing what is working costs money.</div>
+      </div>
+
+      <div class="caveat">
+        <b>What this report does not show</b>
+        <ul>
+          <li>These are the first weeks of a test. Early cost per enquiry moves sharply and one week is not a trend.</li>
+          <li>Enquiries are counted when the form is submitted, not when they place a first order.</li>
+          <li>Any figure labelled a forecast is a planning range, not a promise.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="color:var(--warn)">
+      Figures above are illustrative for the demonstration. They are not real results from any campaign,
+      and the fictional client does not exist.
+    </p>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+
+let current = 0;
+const seen = new Set();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderStepList(){
+  $('#step-list').innerHTML = STEPS.map((s,i) => `
+    <button class="step-btn ${i===current?'active':''} ${seen.has(s.key)&&i!==current?'done':''}" data-step="${i}">
+      <span class="step-ico">${s.icon}</span>
+      <span class="step-txt"><span class="step-n">Step ${i+1} of ${STEPS.length}</span><span class="step-t">${esc(s.title)}</span></span>
+      <span class="step-tick">${seen.has(s.key)&&i!==current?'✓':''}</span>
+    </button>`).join('');
+  $('#step-list').querySelectorAll('.step-btn').forEach(b => {
+    b.onclick = () => { current = Number(b.dataset.step); renderStepPanel(); };
+  });
+}
+
+function renderStageList(){
+  $('#stage-list').innerHTML = DEMO_STAGES.map(s => `
+    <button class="stage-chip" data-stage="${s.id}">
+      <span class="si">${s.icon}</span>${s.id}. ${esc(s.name)}
+    </button>`).join('');
+  $('#stage-list').querySelectorAll('.stage-chip').forEach(b => {
+    b.onclick = () => showStage(Number(b.dataset.stage));
+  });
+}
+
+function renderStepPanel(){
+  const s = STEPS[current];
+  seen.add(s.key);
+  $('#step-panel').innerHTML = `
+    <div class="step-head"><span class="ico">${s.icon}</span><h1>${esc(s.title)}</h1></div>
+    <p class="step-blurb">${esc(s.blurb)}</p>
+    ${s.body.map(([k,v]) => `<div class="row"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}
+    ${s.key === 'report' ? weeklyReportHtml() : ''}
+    ${s.key === 'brief' ? `
+      <div class="panel" style="margin-top:1rem; background:var(--panel2)">
+        <h3>What the client actually sends</h3>
+        <p class="muted" style="font-size:.88rem; margin-top:0">Pasted in as-is. No tidying required.</p>
+        <ul style="margin:0; padding-left:1.1rem; color:#cdd6e2; font-size:.87rem">
+          ${DEMO_CLIENT.brief.map(b => `<li>${esc(b)}</li>`).join('')}
+        </ul>
+      </div>` : ''}
+    ${s.key === 'plan' ? `<p class="note">Click any stage in the left panel to see what it consumes and what it produces.</p>` : ''}`;
+
+  $('#prev-btn').disabled = current === 0;
+  $('#next-btn').disabled = current === STEPS.length - 1;
+  $('#progress').textContent = `Step ${current+1} of ${STEPS.length}`;
+  renderStepList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showStage(id){
+  const s = DEMO_STAGES.find(x => x.id === id);
+  const host = $('#stage-detail');
+  host.innerHTML = `
+    <div class="panel" style="margin-top:1.25rem">
+      <div class="step-head"><span class="ico">${s.icon}</span>
+        <div><h2 style="margin:0">Stage ${s.id} — ${esc(s.name)}</h2>
+        <span class="muted" style="font-size:.82rem">${esc(s.role)}</span></div>
+      </div>
+      <p class="step-blurb">${esc(s.blurb)}</p>
+      <h3>What it says about its own output</h3>
+      <p style="margin-top:0; color:#d7dee7">${esc(s.headline)}</p>
+      <div class="row"><div class="k">Consumes</div><div class="v">${esc(s.consumes)}</div></div>
+      <div class="row"><div class="k">Produces</div><div class="v">${esc(s.produces)}</div></div>
+      <h3 style="margin-top:1rem">The substance</h3>
+      ${s.facts.map(([k,v]) => `<div class="row"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}
+      <p class="note">${esc(s.note)}</p>
+      <div class="ctrls"><button class="btn ghost" id="close-stage">Close</button></div>
+    </div>`;
+  $('#close-stage').onclick = () => { host.innerHTML = ''; };
+  host.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+$('#next-btn').onclick = () => { if (current < STEPS.length - 1) { current++; renderStepPanel(); } };
+$('#prev-btn').onclick = () => { if (current > 0) { current--; renderStepPanel(); } };
+$('#reset-btn').onclick = () => { current = 0; seen.clear(); $('#stage-detail').innerHTML = ''; renderStepPanel(); };
+
+renderStageList();
+renderStepPanel();
+</script>
+</body>
+</html>
